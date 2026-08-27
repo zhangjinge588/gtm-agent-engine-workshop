@@ -19,6 +19,15 @@ __all__ = [
     "get_rep",
 ]
 
+_PUBLIC_PROSPECT_FIELDS = (
+    "prospect_id",
+    "name",
+    "email",
+    "annual_revenue",
+    "disqualified",
+    "enrichment_source",
+)
+
 # Built prospect profiles are cached in memory (keyed by prospect_id) so repeat
 # lookups within a run are served without rebuilding.
 _PROFILES = {}
@@ -34,6 +43,24 @@ def get_offering(offering_id):
 def get_prospect_record(prospect_id):
     "Return the source prospect record for prospect_id, or None if not found."
     return PROSPECTS.get(prospect_id)
+
+
+def _public_prospect_fields(record, prospect_id=None):
+    "Return only prospect fields used by GTM workflows."
+    public_record = {
+        field: record[field]
+        for field in _PUBLIC_PROSPECT_FIELDS
+        if field in record and field != "prospect_id"
+    }
+    if prospect_id is not None:
+        public_record["prospect_id"] = prospect_id
+    elif "prospect_id" in record:
+        public_record["prospect_id"] = record["prospect_id"]
+    return {
+        field: public_record[field]
+        for field in _PUBLIC_PROSPECT_FIELDS
+        if field in public_record
+    }
 
 
 def get_rep(rep):
